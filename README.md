@@ -2,13 +2,11 @@
 
 [简体中文](README_CN.md)
 
-**Technical stack** · MATLAB, spreadsheet ingestion, FFT
-
-## Project Overview
-
 Bench response analysis using recorded input and output channels.
 
-## System Architecture
+**Technical stack** · MATLAB, spreadsheet ingestion, FFT
+
+## System architecture
 
 ```mermaid
 flowchart LR
@@ -19,37 +17,28 @@ flowchart LR
     A --> B --> C --> D
 ```
 
+## Frequency-response estimators
 
-## Mathematical Modeling
+The time-domain estimator matches positive-going zero crossings after the transient. The frequency-domain path applies a Hann window and uses the input-selected bin. A phase lag can be expressed as signed output-relative phase or a positive delay, so values require an explicit convention.
 
 $$
-A_{dB}=20\log_{10}(A_y/A_u),\qquad \Delta\phi=-2\pi f\Delta t
+\widehat A=\frac{\operatorname{RMS}(y)}{\operatorname{RMS}(u)},\quad \widehat\phi=\arg(Y_k U_k^*)
 $$
 
-The expression shows output-relative phase for a lag. `main.m` reports signed time delay as `360 f Δt` in degrees.
+## Existing results and validation boundary
 
-## Algorithms and Implementation
+Both historical scripts produced results for 4.0 and 4.5 Hz in MATLAB R2024a. The DC channels yielded Inf/NaN. The measurements came from different run sheets, so the two estimates are not paired comparisons and cannot identify a broadband cutoff.
 
-Steady-state windows feed peak-to-peak ratios and zero-crossing phase estimates. A second script estimates amplitude from RMS and phase from a Hann-windowed FFT.
+## How to run
 
-## Experimental or Simulation Results
+**Public reference implementation (this release)**
 
-Historical DAT captures, spreadsheets and plots are bench records. Sampling settings, zero-frequency handling and column conversion limit the interpretation of bandwidth.
+Python 3.8+ standard library. Run `python examples/harmonic_response.py`. The generated 4 Hz reference returns gain 0.800000 and phase −30.0004°. The example rejects DC excitation explicitly.
 
-Both estimators processed the 4.0 and 4.5 Hz channels. The zero-frequency channels yielded Inf/NaN. The scripts use different sheets and phase conventions.
+The reference uses generic parameters or synthetic inputs. The archived results were generated from their respective historical projects.
 
-## Repository Structure
+![Synthetic reference example](figures/synthetic-harmonic-response.png)
 
-This public edition includes bilingual technical notes and a system diagram. The setup section describes the historical engineering environment and entry points.
+## Evidence and provenance
 
-## Installation and Usage
-
-MATLAB with spreadsheet reading and signal-processing functions. Place the matching frequency sheets beside main.m/main2.m for a local replay.
-
-## References and Attribution
-
-main.m and the 4–4.5 Hz workbook, main2.m and its FFT workbook, bench capture files.
-
-Course collection, recorded data, figures and team attribution require clearance.
-
-Redistribution of source artifacts is subject to their respective owners' permission.
+Sources: recorded input/output channels and the paired frequency-analysis scripts.
